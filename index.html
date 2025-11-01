@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard</title>
+
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div id="login-page">
+      <div class="login-container">
+        <h2>Admin Login</h2>
+        <form id="login-form">
+          <div class="input-group">
+            <label for="username">Username</label>
+            <input
+              type="text"
+              id="username"
+              placeholder="Enter Username"
+              required
+            />
+          </div>
+          <div class="input-group">
+            <label for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              placeholder="Enter Password"
+              required
+            />
+          </div>
+          <button type="submit" class="btn">Login</button>
+          <p id="login-error" class="error-message"></p>
+          <p class="hint">Hint: `admin` / `admin123`</p>
+        </form>
+      </div>
+    </div>
+
+    <div id="dashboard-page" class="hidden">
+      <div class="dashboard-container">
+        <aside id="sidebar">
+          <div class="sidebar-top">
+            <a href="#" class="logo">
+              <span class="material-icons-sharp">store</span>
+              <h2>E-Admin</h2>
+            </a>
+            <div class="close-btn" id="close-sidebar-btn">
+              <span class="material-icons-sharp">close</span>
+            </div>
+          </div>
+
+          <nav class="sidebar-nav">
+            <a href="#" class="nav-link active" data-page="home">
+              <span class="material-icons-sharp">grid_view</span>
+              <h3>Home</h3>
+            </a>
+            <a href="#" class="nav-link" data-page="products">
+              <span class="material-icons-sharp">inventory_2</span>
+              <h3>Products</h3>
+            </a>
+            <a href="#" class="nav-link" data-page="add-product">
+              <span class="material-icons-sharp">add</span>
+              <h3>Add Product</h3>
+            </a>
+            <a href="#" class="nav-link" data-page="analytics">
+              <span class="material-icons-sharp">insights</span>
+              <h3>Analytics</h3>
+            </a>
+            <a href="#" id="logout-btn">
+              <span class="material-icons-sharp">logout</span>
+              <h3>Logout</h3>
+            </a>
+          </nav>
+        </aside>
+
+        <main id="main-content">
+          <header>
+            <div class="header-left">
+              <button id="menu-btn">
+                <span class="material-icons-sharp">menu</span>
+              </button>
+              <h1 id="user-greeting">Good Morning, Admin</h1>
+            </div>
+            <div class="header-right">
+              <div class="theme-switcher">
+                <span class="material-icons-sharp active">light_mode</span>
+                <input type="checkbox" id="theme-toggle-checkbox" />
+                <label
+                  class="theme-toggle-label"
+                  for="theme-toggle-checkbox"
+                ></label>
+                <span class="material-icons-sharp">dark_mode</span>
+              </div>
+              <div id="real-time-clock">08:00:00 AM</div>
+            </div>
+          </header>
+
+          <section id="page-home" class="page active">
+            <h2>Dashboard</h2>
+            <div class="summary-cards">
+              <div class="card">
+                <span class="material-icons-sharp">inventory</span>
+                <h3>Total Products</h3>
+                <h2 id="summary-total-products">0</h2>
+              </div>
+              <div class="card">
+                <span class="material-icons-sharp">attach_money</span>
+                <h3>Total Stock Value</h3>
+                <h2 id="summary-total-value">&#8377; 0.00</h2>
+              </div>
+              <div class="card">
+                <span class="material-icons-sharp">remove_shopping_cart</span>
+                <h3>Out of Stock</h3>
+                <h2 id="summary-out-of-stock">0</h2>
+              </div>
+              <div class="card">
+                <span class="material-icons-sharp">category</span>
+                <h3>Categories</h3>
+                <h2 id="summary-categories">0</h2>
+              </div>
+            </div>
+          </section>
+
+          <section id="page-products" class="page hidden">
+            <h2>Manage Products</h2>
+            <div class="controls">
+              <div class="search-container">
+                <input
+                  type="text"
+                  id="search-bar"
+                  placeholder="Search by product name..."
+                />
+                <button id="speech-search-btn" title="Search by Voice">
+                  <span class="material-icons-sharp">mic</span>
+                </button>
+              </div>
+              <select id="filter-category">
+                <option value="all">All Categories</option>
+              </select>
+            </div>
+            <div class="table-container">
+              <table id="product-table">
+                <thead>
+                  <tr>
+                    <th class="product-image-header">Image</th>
+                    <th class="sortable" data-sort-key="name">
+                      Product Name <span class="sort-icon"></span>
+                    </th>
+                    <th>Category</th>
+                    <th class="sortable" data-sort-key="price">
+                      Price <span class="sort-icon"></span>
+                    </th>
+                    <th>Quantity</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="product-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="page-add-product" class="page hidden">
+            <h2 id="form-title">Add New Product</h2>
+            <form id="product-form">
+              <input type="hidden" id="product-id" />
+              <div class="form-group">
+                <label for="product-name">Product Name</label>
+                <input
+                  type="text"
+                  id="product-name"
+                  required
+                  placeholder="e.g. Mobile, Shoes"
+                />
+              </div>
+              <div class="form-group">
+                <label for="product-category">Category</label>
+                <input
+                  type="text"
+                  id="product-category"
+                  placeholder="e.g., Electronics, Apparel"
+                  required
+                />
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="product-price">Price (&#8377; )</label>
+                  <input
+                    type="number"
+                    id="product-price"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="₹"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="product-quantity">Quantity</label>
+                  <input
+                    type="number"
+                    id="product-quantity"
+                    min="0"
+                    step="1"
+                    placeholder="Enter Quantity"
+                    required
+                  />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="product-image-url">Image URL</label>
+                <input
+                  type="url"
+                  id="product-image-url"
+                  placeholder="https://example.com/image.png"
+                />
+              </div>
+              <div class="form-group">
+                <label for="product-description">Description</label>
+                <textarea
+                  id="product-description"
+                  rows="4"
+                  placeholder="Product Description"
+                ></textarea>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn" id="save-product-btn">
+                  Save Product
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-outline"
+                  id="cancel-edit-btn"
+                  class="hidden"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section id="page-analytics" class="page hidden">
+            <h2>Product Analytics</h2>
+            <div class="summary-cards">
+              <div class="card">
+                <h3>Average Price</h3>
+                <h2 id="stats-avg-price">&#8377; 0.00</h2>
+              </div>
+              <div class="card">
+                <h3>Highest Stock</h3>
+                <h2 id="stats-highest-stock">N/A (0)</h2>
+              </div>
+              <div class="card">
+                <h3>Lowest Stock</h3>
+                <h2 id="stats-lowest-stock">N/A (0)</h2>
+              </div>
+            </div>
+            <div class="chart-container">
+              <h3>Stock by Category</h3>
+              <canvas id="product-chart"></canvas>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script src="main.js"></script>
+  </body>
+</html>
